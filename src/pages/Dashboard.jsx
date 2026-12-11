@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
     LayoutDashboard, Utensils, Bus, MessageSquare, 
-    LogOut, Search, Zap, Briefcase, ChevronRight, BookOpen, Shield,
+    LogOut, Menu, Zap, Briefcase, ChevronRight, BookOpen, Shield,
     AlertTriangle, ShoppingBag, Calendar, Calculator, MessageCircle,
     Sun, Moon
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import AIChat from '../components/AIChat';
 import TransitCard from '../components/TransitCard';
+import TransitSchedule from '../components/TransitSchedule';
 import CareerBridge from '../components/CareerBridge';
 import MessModule from '../components/MessModule';
 import StudyMaterials from '../components/StudyMaterials';
@@ -19,10 +20,11 @@ import Events from '../components/Events';
 import CGPACalculator from '../components/CGPACalculator';
 import FeedbackForm from '../components/FeedbackForm';
 import api from '../services/api';
+import { readSessionUser } from '../services/session';
 
 const Dashboard = () => {
-    const [user, setUser] = useState(null);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [user] = useState(readSessionUser);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isLightMode, setIsLightMode] = useState(false);
     
 
@@ -32,6 +34,7 @@ const Dashboard = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
+        if (!user) return;
         const fetchNextMeal = async () => {
             try {
                 const res = await api.get('/mess/weekly');
@@ -61,9 +64,12 @@ const Dashboard = () => {
                         title: mealType,
                         menu: dayMenu[mealType.toLowerCase()] || 'Menu not updated'
                     });
+                } else {
+                    setNextMealData({ title: mealType, menu: 'Menu not updated' });
                 }
             } catch (err) {
                 console.error(err);
+                setNextMealData({ title: 'Menu unavailable', menu: '' });
             }
         };
         fetchNextMeal();
@@ -71,22 +77,15 @@ const Dashboard = () => {
         // Refresh every minute to stay synced with time
         const interval = setInterval(fetchNextMeal, 60000);
         return () => clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        // Guard clause for session management
-        const savedUser = localStorage.getItem('user');
-        if (savedUser) {
-            setUser(JSON.parse(savedUser));
-        } else {
-            navigate('/login');
-        }
-    }, [navigate]);
+    }, [user]);
 
     const handleLogout = () => {
-        localStorage.clear();
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
         navigate('/login');
     };
+
+    if (!user) return <Navigate to="/login" replace />;
 
     const isAdmin = user?.role === 2;
 
@@ -108,7 +107,7 @@ const Dashboard = () => {
     return (
         <div className={`flex h-screen bg-[#0e0e0e] text-[#adaaaa] font-sans overflow-hidden ${isLightMode ? 'light-theme' : ''}`}>
             {/* Sidebar */}
-            <aside className="w-64 bg-[#131313] border-r border-[rgba(73,72,71,0.15)] flex flex-col z-30 hide-mobile">
+            <aside id="dashboard-navigation" className={`w-64 bg-[#131313] border-r border-[rgba(73,72,71,0.15)] flex-col z-30 fixed inset-y-0 left-0 md:static md:flex ${isSidebarOpen ? 'flex' : 'hidden'}`}>
                 <div className="p-6">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#fd9d27]/10 flex items-center justify-center ambient-glow">
@@ -118,7 +117,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-1 overflow-y-auto custom-scrollbar">
+                <nav aria-label="Dashboard" onClick={(event) => { if (event.target.closest('button')) setIsSidebarOpen(false); }} className="flex-1 px-4 space-y-1 overflow-y-auto custom-scrollbar">
                     <SidebarLink 
                         icon={<LayoutDashboard size={20}/>} 
                         label="Overview" 
@@ -237,14 +236,17 @@ const Dashboard = () => {
             {/* Main Application Canvas */}
             <main className="flex-1 flex flex-col relative overflow-hidden">
                 {/* Global Header */}
-                <header className="h-16 border-b border-[rgba(73,72,71,0.15)] flex items-center justify-between px-8 bg-[#0e0e0e]/80 cf-glass z-10">
-                    <div className="relative w-80">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#494847]" size={18} />
-                        <input 
-                            className="cf-input pl-10 py-2.5 rounded-full text-sm" 
-                            placeholder="Search campus logs..." 
-                        />
-                    </div>
+                <header className="h-16 border-b border-[rgba(73,72,71,0.15)] flex items-center justify-between px-8 bg-[#0e0e0e]/80 z-10">
+                    <button type="button" className="md:hidden p-2" aria-label="Open dashboard navigation"
+                        aria-controls="dashboard-navigation" aria-expanded={isSidebarOpen}
+                        onClick={() => setIsSidebarOpen(true)}>
+                        <Menu size={22} />
+                    </button>
+                    <span className="hidden md:block text-sm font-semibold text-white">CampusFlow</span>
+                    {isSidebarOpen && (
+                        <button type="button" aria-label="Close dashboard navigation"
+                            className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setIsSidebarOpen(false)} />
+                    )}
                     <div className="flex items-center gap-6">
                         <button 
                             onClick={() => setIsLightMode(!isLightMode)} 
@@ -260,7 +262,7 @@ const Dashboard = () => {
                     </div>
                 </header>
 
-                <div className="p-8 flex-1 overflow-y-auto custom-scrollbar">
+                <div className="p-4 md:p-8 flex-1 overflow-y-auto custom-scrollbar">
                     {/* Header Section */}
                     <div className="mb-8 animate-fade-up">
                         <h1 className="text-4xl font-extrabold text-white tracking-tight mb-2">
@@ -277,14 +279,14 @@ const Dashboard = () => {
                             {/* Real-time Transit Countdown */}
                             <TransitCard />
                             
-                            <StatusCard title="CampusFlow AI" value="Stable" sub="Powered by Gemini 1.5" color="#71ceff" icon={<MessageSquare />} />
+                            <StatusCard title="CampusFlow AI" value="Assistant" sub="Powered by Gemini" color="#71ceff" icon={<MessageSquare />} />
                             
                             {/* Feature Promo: Career Bridge */}
                             <div className="md:col-span-2 bg-[#1a1919] border border-[rgba(73,72,71,0.15)] rounded-2xl p-8 flex justify-between items-center group cursor-pointer hover:shadow-[0_0_40px_rgba(253,157,39,0.08)] transition-all relative overflow-hidden">
                                 <div className="z-10">
                                     <h3 className="text-2xl font-bold text-white mb-2 tracking-tight">Career Bridge</h3>
                                     <p className="text-[#adaaaa] max-w-xs text-sm leading-relaxed mb-6">
-                                        3 New placement drives are live. Check eligibility and schedule your interview.
+                                        Browse placement drives and application deadlines.
                                     </p>
                                     <button 
                                         onClick={() => setActiveTab('Career')} 
@@ -323,7 +325,7 @@ const Dashboard = () => {
                         <div className="max-w-5xl animate-fade-up">
                             <header className="mb-10">
                                 <h2 className="text-2xl font-bold text-white tracking-tight">Campus Placements</h2>
-                                <p className="text-[#adaaaa]">Active opportunities for the 2025-26 Academic Year.</p>
+                                <p className="text-[#adaaaa]">Browse open and past placement drives.</p>
                             </header>
                             <CareerBridge />
                         </div>
@@ -333,25 +335,7 @@ const Dashboard = () => {
                     {activeTab === 'Transit' && (
                         <div className="max-w-3xl space-y-6 animate-fade-up">
                             <TransitCard />
-                            <div className="bg-[#1a1919] border border-[rgba(73,72,71,0.15)] rounded-2xl p-8">
-                                <h3 className="text-xl font-bold text-white mb-6">Detailed Schedule</h3>
-                                <div className="space-y-3">
-                                    {[1, 2, 3].map(i => (
-                                        <div key={i} className="flex justify-between items-center p-5 bg-[#262626] rounded-xl hover:shadow-[0_0_40px_rgba(253,157,39,0.08)] transition-all group">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-10 h-10 bg-[#fd9d27]/10 rounded-lg flex items-center justify-center text-[#fd9d27] group-hover:bg-[#fd9d27] group-hover:text-[#4a2c00] transition-all">
-                                                    <Bus size={20}/>
-                                                </div>
-                                                <div>
-                                                    <p className="font-bold text-white text-sm">Gate 3 Express</p>
-                                                    <p className="text-[10px] text-[#494847] font-bold tracking-widest uppercase">Platform B</p>
-                                                </div>
-                                            </div>
-                                            <p className="font-mono text-[#fd9d27] font-black">20:{i * 15}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                            <TransitSchedule />
                         </div>
                     )}
 

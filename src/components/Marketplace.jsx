@@ -49,13 +49,13 @@ const Marketplace = () => {
 
     const handleMarkSold = async (id) => {
         try { await api.put(`/marketplace/${id}`, { status: 'sold' }); fetchListings(); }
-        catch (err) { alert('Update failed'); }
+        catch { alert('Update failed'); }
     };
 
     const handleDelete = async (id) => {
         if (!confirm('Delete this listing?')) return;
         try { await api.delete(`/marketplace/${id}`); fetchListings(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     return (

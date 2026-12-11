@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Custom hook for scroll-triggered animations using IntersectionObserver.
@@ -39,30 +39,17 @@ export function useScrollAnimation(threshold = 0.15) {
  * Returns a callback ref to attach to each element.
  */
 export function useScrollAnimationGroup(threshold = 0.1) {
-  const [observer, setObserver] = useState(null);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold, rootMargin: '-40px' }
-    );
-    setObserver(obs);
-    return () => obs.disconnect();
+  return useCallback((node) => {
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        node.classList.add('visible');
+        observer.disconnect();
+      }
+    }, { threshold, rootMargin: '-40px' });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [threshold]);
-
-  const observe = (node) => {
-    if (node && observer) {
-      observer.observe(node);
-    }
-  };
-
-  return observe;
 }
 
 export default useScrollAnimation;

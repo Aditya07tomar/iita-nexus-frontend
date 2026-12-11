@@ -30,7 +30,7 @@ const AIChat = ({ isOpen, onClose }) => {
         try {
             const res = await api.post('/ai/chat', { question: input });
             setMessages(prev => [...prev, { role: 'bot', text: res.data.answer }]);
-        } catch (err) {
+        } catch {
             setMessages(prev => [...prev, { role: 'bot', text: "Sorry, I'm having trouble connecting to my brain right now." }]);
         } finally {
             setLoading(false);

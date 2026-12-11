@@ -3,21 +3,28 @@ import { Bus, Clock } from 'lucide-react';
 import api from '../services/api';
 
 const TransitCard = () => {
-    const [nextBus, setNextBus] = useState(null);
+    const [nextBus, setNextBus] = useState(undefined);
+    const [unavailable, setUnavailable] = useState(false);
 
     const fetchBusData = async () => {
         try {
             const res = await api.get('/bus/next');
-            if (res.data.length > 0) setNextBus(res.data[0]);
+            setNextBus(res.data[0] ?? null);
+            setUnavailable(false);
         } catch (err) {
             console.error("Bus fetch failed", err);
+            setNextBus(null);
+            setUnavailable(true);
         }
     };
 
     useEffect(() => {
-        fetchBusData();
+        const initialFetch = setTimeout(fetchBusData, 0);
         const interval = setInterval(fetchBusData, 60000); // Refresh every minute
-        return () => clearInterval(interval);
+        return () => {
+            clearTimeout(initialFetch);
+            clearInterval(interval);
+        };
     }, []);
 
     return (
@@ -28,7 +35,7 @@ const TransitCard = () => {
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 bg-[#c0fe71]/10 text-[#c0fe71] rounded-full uppercase tracking-widest flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-[#c0fe71] led-dot" />
-                    Live
+                    Schedule
                 </span>
             </div>
             <h3 className="text-[#494847] text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Next Campus Shuttle</h3>
@@ -37,7 +44,7 @@ const TransitCard = () => {
             </p>
             <div className="flex items-center gap-2 mt-2 text-[#fd9d27] text-sm font-medium">
                 <Clock size={14}/>
-                <span>{nextBus ? `To ${nextBus.route_name}` : "No more buses today"}</span>
+                <span>{nextBus ? `To ${nextBus.route_name}` : (unavailable ? 'Schedule unavailable' : nextBus === undefined ? 'Loading schedule…' : 'No more buses today')}</span>
             </div>
         </div>
     );

@@ -35,7 +35,7 @@ const NotificationBell = () => {
         try {
             const res = await api.get('/notifications/count');
             setUnreadCount(res.data.count);
-        } catch (err) {
+        } catch {
             // Silently fail — don't break the header
         }
     };

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Briefcase, MapPin, Calendar, ArrowRight, DollarSign, RefreshCw, Filter } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, ArrowRight, DollarSign, RefreshCw } from 'lucide-react';
 import api from '../services/api';
 
 const CareerBridge = () => {
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState(false);
     const [filter, setFilter] = useState('all');
 
     const fetchJobs = useCallback(async (isRefresh = false) => {
@@ -13,7 +14,8 @@ const CareerBridge = () => {
         try {
             const res = await api.get('/placements');
             setJobs(res.data);
-        } catch (err) { console.error(err); }
+            setError(false);
+        } catch { setError(true); }
         finally {
             setLoading(false);
             setRefreshing(false);
@@ -76,7 +78,7 @@ const CareerBridge = () => {
                 </button>
             </div>
 
-            {/* Empty State */}
+            {error && <p role="alert" className="text-[#ff7351]">Placement drives could not be refreshed.</p>}
             {filteredJobs.length === 0 ? (
                 <div className="text-center py-20 bg-[#1a1919] rounded-2xl border border-[rgba(73,72,71,0.15)]">
                     <Briefcase size={48} className="mx-auto mb-4 text-[#494847]" />
@@ -113,17 +115,20 @@ const CareerBridge = () => {
                                     <MapPin size={14} className="text-[#71ceff]" /> <span>{job.location || 'TBD'}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[#494847] text-xs font-bold col-span-2">
-                                    <Calendar size={14} className="text-[#c0fe71]" /> <span>Deadline: {job.deadline ? new Date(job.deadline).toLocaleDateString() : 'N/A'}</span>
+                                    <Calendar size={14} className="text-[#c0fe71]" /> <span>Deadline: {job.deadline ? job.deadline.slice(0, 10) : 'N/A'}</span>
                                 </div>
                             </div>
 
-                            <button className={`w-full py-3 font-bold rounded-xl transition-all flex items-center justify-center gap-2 group-hover:gap-3 text-sm ${
-                                job.status?.toLowerCase() === 'open'
-                                    ? 'bg-[#262626] hover:bg-[#fd9d27] text-white hover:text-[#4a2c00]'
-                                    : 'bg-[#1a1919] border border-[rgba(73,72,71,0.15)] text-[#494847] cursor-not-allowed'
-                            }`} disabled={job.status?.toLowerCase() !== 'open'}>
-                                {job.status?.toLowerCase() === 'open' ? 'Apply Now' : 'Closed'} <ArrowRight size={16} />
-                            </button>
+                            {job.status?.toLowerCase() === 'open' && /^https?:\/\//i.test(job.application_url || '') ? (
+                                <a href={job.application_url} target="_blank" rel="noopener noreferrer"
+                                    className="btn-primary flex items-center justify-center gap-2 py-3 text-sm">
+                                    Apply Now <ArrowRight size={16} />
+                                </a>
+                            ) : (
+                                <p className="text-sm text-[#adaaaa]">
+                                    {job.status?.toLowerCase() === 'open' ? 'Application link unavailable' : 'Applications closed'}
+                                </p>
+                            )}
                         </div>
                     ))}
                 </div>

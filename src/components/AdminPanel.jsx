@@ -179,7 +179,7 @@ const PlacementsSection = () => {
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
-    const [form, setForm] = useState({ company_name: '', role: '', salary: '', deadline: '', location: '', status: 'active' });
+    const [form, setForm] = useState({ company_name: '', role: '', salary: '', deadline: '', location: '', application_url: '', status: 'Open' });
 
     const fetchPlacements = useCallback(async () => {
         try {
@@ -201,7 +201,7 @@ const PlacementsSection = () => {
             }
             setShowForm(false);
             setEditingId(null);
-            setForm({ company_name: '', role: '', salary: '', deadline: '', location: '', status: 'active' });
+            setForm({ company_name: '', role: '', salary: '', deadline: '', location: '', application_url: '', status: 'Open' });
             fetchPlacements();
         } catch (err) {
             alert(err.response?.data?.message || 'Operation failed');
@@ -210,8 +210,9 @@ const PlacementsSection = () => {
 
     const handleEdit = (p) => {
         setForm({
-            company_name: p.company_name, role: p.role, salary: p.salary,
-            deadline: p.deadline?.split('T')[0] || '', location: p.location || '', status: p.status || 'active'
+            company_name: p.company_name, role: p.role, salary: p.salary || '',
+            deadline: p.deadline?.split('T')[0] || '', location: p.location || '', application_url: p.application_url || '',
+            status: p.status?.toLowerCase() === 'closed' ? 'Closed' : 'Open'
         });
         setEditingId(p.id);
         setShowForm(true);
@@ -220,7 +221,7 @@ const PlacementsSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Delete this placement drive?')) return;
         try { await api.delete(`/admin/placements/${id}`); fetchPlacements(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -229,7 +230,7 @@ const PlacementsSection = () => {
         <div className="space-y-4">
             <div className="flex justify-between items-center">
                 <p className="text-sm text-[#adaaaa] font-medium">{placements.length} placement{placements.length !== 1 ? 's' : ''}</p>
-                <button onClick={() => { setShowForm(true); setEditingId(null); setForm({ company_name: '', role: '', salary: '', deadline: '', location: '', status: 'active' }); }} className="btn-primary px-4 py-2 text-sm flex items-center gap-2">
+                <button onClick={() => { setShowForm(true); setEditingId(null); setForm({ company_name: '', role: '', salary: '', deadline: '', location: '', application_url: '', status: 'Open' }); }} className="btn-primary px-4 py-2 text-sm flex items-center gap-2">
                     <Plus size={16} /> Add Placement
                 </button>
             </div>
@@ -238,9 +239,17 @@ const PlacementsSection = () => {
                 <AdminForm title={editingId ? 'Edit Placement' : 'New Placement'} onClose={() => setShowForm(false)} onSubmit={handleSubmit}>
                     <FormInput label="Company Name" value={form.company_name} onChange={(v) => setForm({ ...form, company_name: v })} required />
                     <FormInput label="Role" value={form.role} onChange={(v) => setForm({ ...form, role: v })} required />
-                    <FormInput label="Salary (LPA)" value={form.salary} onChange={(v) => setForm({ ...form, salary: v })} />
+                    <FormInput label="Compensation" value={form.salary} onChange={(v) => setForm({ ...form, salary: v })} />
                     <FormInput label="Deadline" type="date" value={form.deadline} onChange={(v) => setForm({ ...form, deadline: v })} required />
                     <FormInput label="Location" value={form.location} onChange={(v) => setForm({ ...form, location: v })} />
+                    <FormInput label="Application URL" type="url" value={form.application_url} onChange={(v) => setForm({ ...form, application_url: v })} />
+                    <label className="block text-sm font-bold">
+                        Status
+                        <select className="cf-input mt-2" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                            <option>Open</option>
+                            <option>Closed</option>
+                        </select>
+                    </label>
                 </AdminForm>
             )}
 
@@ -249,7 +258,7 @@ const PlacementsSection = () => {
                     <div key={p.id} className="flex justify-between items-center p-4 rounded-2xl bg-[#1a1919] border border-[rgba(73,72,71,0.15)] hover:bg-[#262626] transition-all">
                         <div>
                             <p className="text-sm font-bold text-white">{p.company_name} — {p.role}</p>
-                            <p className="text-xs text-[#adaaaa]">{p.salary} LPA • {p.location} • Deadline: {new Date(p.deadline).toLocaleDateString()}</p>
+                            <p className="text-xs text-[#adaaaa]">{p.salary || 'TBD'} • {p.location || 'TBD'} • Deadline: {p.deadline ? p.deadline.slice(0, 10) : 'TBD'}</p>
                         </div>
                         <div className="flex gap-2">
                             <button onClick={() => handleEdit(p)} className="p-2 bg-[#262626] hover:bg-[#fd9d27] text-[#adaaaa] hover:text-[#4a2c00] rounded-lg transition-all"><Edit3 size={14} /></button>
@@ -296,7 +305,7 @@ const AnnouncementsSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Delete this announcement?')) return;
         try { await api.delete(`/admin/announcements/${id}`); fetchData(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -362,7 +371,7 @@ const MessSection = () => {
             await api.put(`/admin/mess/${id}`, editForm);
             setEditingId(null);
             fetchMenu();
-        } catch (err) { alert('Update failed'); }
+        } catch { alert('Update failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -417,7 +426,7 @@ const MaterialsSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Remove this material?')) return;
         try { await api.delete(`/admin/materials/${id}`); fetchMaterials(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -486,7 +495,7 @@ const EventsSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Delete this event?')) return;
         try { await api.delete(`/events/${id}`); fetchEvents(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -560,7 +569,7 @@ const FeedbackSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Delete this feedback?')) return;
         try { await api.delete(`/feedback/${id}`); fetchData(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -633,13 +642,13 @@ const LostFoundSection = () => {
         try {
             await api.put(`/lost-found/${id}/status`, { status: newStatus });
             fetchItems();
-        } catch (err) { alert('Status update failed'); }
+        } catch { alert('Status update failed'); }
     };
 
     const handleDelete = async (id) => {
         if (!confirm('Delete this item?')) return;
         try { await api.delete(`/lost-found/${id}`); fetchItems(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;
@@ -725,14 +734,14 @@ const MarketplaceSection = () => {
     const handleDelete = async (id) => {
         if (!confirm('Delete this listing?')) return;
         try { await api.delete(`/marketplace/${id}`); fetchListings(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     const handleMarkSold = async (listing) => {
         try {
             await api.put(`/marketplace/${listing.id}`, { ...listing, status: 'sold' });
             fetchListings();
-        } catch (err) { alert('Update failed'); }
+        } catch { alert('Update failed'); }
     };
 
     if (loading) return <div className="flex justify-center py-20"><div className="spinner" style={{ width: 32, height: 32 }} /></div>;

@@ -53,13 +53,13 @@ const LostFound = () => {
 
     const handleStatusUpdate = async (id, status) => {
         try { await api.put(`/lost-found/${id}/status`, { status }); fetchItems(); }
-        catch (err) { alert('Update failed'); }
+        catch { alert('Update failed'); }
     };
 
     const handleDelete = async (id) => {
         if (!confirm('Delete this item?')) return;
         try { await api.delete(`/lost-found/${id}`); fetchItems(); }
-        catch (err) { alert('Delete failed'); }
+        catch { alert('Delete failed'); }
     };
 
     return (

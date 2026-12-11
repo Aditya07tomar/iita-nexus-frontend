@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Zap, Utensils, Bus, Briefcase, MessageSquare, ChevronDown, ArrowRight } from 'lucide-react';
 import { useScrollAnimationGroup } from '../hooks/useScrollAnimation';
@@ -32,9 +32,9 @@ const FaqAccordion = () => {
   const [open, setOpen] = useState(null);
   const faqs = [
     { q: "What is CampusFlow?", a: "CampusFlow is an intelligent campus management platform that unifies mess menus, transit tracking, career placements, and an AI assistant into one seamless experience for students." },
-    { q: "How does the AI Assistant work?", a: "Our AI is powered by Google Gemini and trained on campus-specific data. Ask it about mess menus, bus timings, placement deadlines, or any campus query." },
+    { q: "How does the AI Assistant work?", a: "CampusFlow uses Google Gemini with relevant campus data to answer your questions. Ask it about mess menus, bus timings, placement deadlines, or any campus query." },
     { q: "Is CampusFlow free to use?", a: "Yes! CampusFlow is completely free for all registered students. Sign up with your campus email to get started." },
-    { q: "Can I track real-time bus schedules?", a: "Absolutely. Our Transit Tracker shows live bus departure times and routes, refreshing every minute so you never miss a shuttle." },
+    { q: "Can I see the bus schedule?", a: "The Transit Tracker shows campus bus routes and the next scheduled departure." },
   ];
 
   return (
@@ -78,8 +78,8 @@ const Landing = () => {
 
   const features = [
     { icon: <Utensils size={24} />, color: '#fd9d27', title: 'Mess Menus', desc: 'Weekly meal schedules synced with the central mess committee. Never miss a meal.' },
-    { icon: <Bus size={24} />, color: '#c0fe71', title: 'Transit Tracker', desc: 'Real-time campus shuttle tracking with live departure countdowns.' },
-    { icon: <Briefcase size={24} />, color: '#71ceff', title: 'Career Bridge', desc: 'Browse active placement drives, check eligibility, and apply in one click.' },
+    { icon: <Bus size={24} />, color: '#c0fe71', title: 'Transit Tracker', desc: 'View scheduled campus shuttle departures and routes.' },
+    { icon: <Briefcase size={24} />, color: '#71ceff', title: 'Career Bridge', desc: 'Browse placement drives, review deadlines, and open application links.' },
     { icon: <MessageSquare size={24} />, color: '#fd9d27', title: 'AI Assistant', desc: 'Powered by Gemini. Ask about menus, timings, placements, or anything campus.' },
   ];
 
@@ -263,7 +263,7 @@ const Landing = () => {
               </p>
               <div className="flex flex-col gap-4 max-w-sm mx-auto md:mx-0">
                 {[
-                  { label: 'Live Transit Tracking', color: '#fd9d27' },
+                  { label: 'Campus Bus Schedule', color: '#fd9d27' },
                   { label: 'Weekly Mess Planner', color: '#c0fe71' },
                   { label: 'AI-Powered Assistant', color: '#71ceff' },
                 ].map((item, i) => (

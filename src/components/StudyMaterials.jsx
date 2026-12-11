@@ -102,7 +102,7 @@ const StudyMaterials = () => {
             link.remove();
             window.URL.revokeObjectURL(url);
             fetchMaterials();
-        } catch (err) {
+        } catch {
             alert('Download failed. Please try again.');
         }
     };

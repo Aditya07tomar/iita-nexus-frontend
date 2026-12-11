@@ -1,37 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { 
     Zap, LogOut, LayoutDashboard, Shield, Sun, Moon
 } from 'lucide-react';
 import AdminPanel from '../components/AdminPanel';
 import NotificationBell from '../components/NotificationBell';
+import { readSessionUser } from '../services/session';
 
 const AdminPage = () => {
-    const [user, setUser] = useState(null);
+    const [user] = useState(readSessionUser);
     const [isLightMode, setIsLightMode] = useState(false);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const savedUser = localStorage.getItem('user');
-        if (savedUser) {
-            const parsed = JSON.parse(savedUser);
-            // Only role_id 2 (admin) can access this page
-            if (parsed.role !== 2) {
-                navigate('/dashboard');
-                return;
-            }
-            setUser(parsed);
-        } else {
-            navigate('/login');
-        }
-    }, [navigate]);
-
     const handleLogout = () => {
-        localStorage.clear();
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
         navigate('/login');
     };
 
-    if (!user) return null;
+    if (!user) return <Navigate to="/login" replace />;
+    if (user.role !== 2) return <Navigate to="/dashboard" replace />;
 
     return (
         <div className={`flex h-screen bg-[#0e0e0e] text-[#adaaaa] font-sans overflow-hidden ${isLightMode ? 'light-theme' : ''}`}>

@@ -8,7 +8,6 @@ const ForgotPassword = () => {
     const [loading, setLoading] = useState(false);
     const [sent, setSent] = useState(false);
     const [error, setError] = useState('');
-    const [resetToken, setResetToken] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -16,12 +15,8 @@ const ForgotPassword = () => {
         setError('');
 
         try {
-            const res = await api.post('/auth/forgot-password', { email });
+            await api.post('/auth/forgot-password', { email });
             setSent(true);
-            // In dev mode, the backend returns the token directly
-            if (res.data.resetToken) {
-                setResetToken(res.data.resetToken);
-            }
         } catch (err) {
             setError(err.response?.data?.message || 'Something went wrong. Try again.');
         } finally {
@@ -55,19 +50,6 @@ const ForgotPassword = () => {
                         <div className="p-4 bg-[#c0fe71]/10 border border-[#c0fe71]/30 text-[#c0fe71] rounded-xl text-sm font-medium">
                             ✅ If this email is registered, a reset link has been sent.
                         </div>
-
-                        {/* Dev mode: show reset link directly */}
-                        {resetToken && (
-                            <div className="p-4 bg-[#71ceff]/10 border border-[#71ceff]/30 rounded-xl text-left">
-                                <p className="text-[10px] font-bold text-[#494847] uppercase tracking-widest mb-2">Dev Mode — Reset Link</p>
-                                <Link
-                                    to={`/reset-password?token=${resetToken}`}
-                                    className="text-[#71ceff] text-sm font-bold hover:underline break-all"
-                                >
-                                    Click here to reset password →
-                                </Link>
-                            </div>
-                        )}
 
                         <Link to="/login" className="text-[#fd9d27] text-sm font-bold hover:underline inline-flex items-center gap-1">
                             <ArrowLeft size={14} /> Back to Sign In
