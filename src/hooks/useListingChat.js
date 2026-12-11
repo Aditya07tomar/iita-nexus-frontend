@@ -20,6 +20,15 @@ export default function useListingChat(enabled) {
         let delay = 750;
         let requestNumber = 0;
         const controller = new AbortController();
+        const token = localStorage.getItem('token');
+
+        function onSessionChange(event) {
+            if (event.storageArea !== localStorage || (event.key !== 'token' && event.key !== null)) return;
+            if (localStorage.getItem('token') === token) return;
+            stopped = true;
+            if (socket && socket.readyState !== WebSocket.CLOSED) socket.close();
+            window.location.reload();
+        }
 
         function refreshBadge() {
             clearTimeout(refreshTimer);
@@ -35,7 +44,6 @@ export default function useListingChat(enabled) {
         }
 
         function connect() {
-            const token = localStorage.getItem('token');
             if (stopped || !token) return;
             const url = new URL(api.defaults.baseURL, window.location.origin);
             url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -68,11 +76,13 @@ export default function useListingChat(enabled) {
 
         refreshBadge();
         connect();
+        window.addEventListener('storage', onSessionChange);
         const fallback = setInterval(() => {
             if (document.visibilityState === 'visible' && socket?.readyState !== WebSocket.OPEN) refreshBadge();
         }, 20000);
         return () => {
             stopped = true;
+            window.removeEventListener('storage', onSessionChange);
             controller.abort();
             clearInterval(fallback);
             clearTimeout(retry);
