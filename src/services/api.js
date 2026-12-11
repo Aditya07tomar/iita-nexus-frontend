@@ -8,7 +8,8 @@ import axios from 'axios';
  */
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5050/api',
-    timeout: 15000,
+    // The Free Render service can take about a minute to wake up.
+    timeout: import.meta.env.PROD ? 75000 : 15000,
 });
 
 // Attach JWT token to every outgoing request (if user is logged in)
