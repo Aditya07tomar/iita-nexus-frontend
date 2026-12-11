@@ -8,7 +8,7 @@ const STATUS_COLORS = {
     closed: { bg: 'bg-[#494847]/10', text: 'text-[#494847]' }
 };
 
-const LostFound = () => {
+const LostFound = ({ onInquire }) => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [typeFilter, setTypeFilter] = useState('');
@@ -145,6 +145,9 @@ const LostFound = () => {
                                     <span>By {item.posted_by}</span>
                                     <span>{new Date(item.created_at).toLocaleDateString()}</span>
                                 </div>
+                                {currentUser.id !== item.user_id && item.status === 'open' && (
+                                    <button type="button" className="btn-primary mt-3 w-full px-3 py-2 text-sm" onClick={() => onInquire(item)}>Message poster</button>
+                                )}
                                 {canModify && item.status === 'open' && (
                                     <div className="flex gap-2 mt-3">
                                         <button onClick={() => handleStatusUpdate(item.id, 'claimed')} className="flex-1 text-xs font-bold py-2 bg-[#fd9d27]/10 text-[#fd9d27] rounded-lg hover:bg-[#fd9d27]/20 transition-all">

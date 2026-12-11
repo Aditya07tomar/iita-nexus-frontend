@@ -19,6 +19,8 @@ import Marketplace from '../components/Marketplace';
 import Events from '../components/Events';
 import CGPACalculator from '../components/CGPACalculator';
 import FeedbackForm from '../components/FeedbackForm';
+import ChatInbox from '../components/chat/ChatInbox';
+import useListingChat from '../hooks/useListingChat';
 import api from '../services/api';
 import { readSessionUser } from '../services/session';
 
@@ -30,8 +32,26 @@ const Dashboard = () => {
 
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [activeTab, setActiveTab] = useState('Overview');
+    const [chatSelection, setChatSelection] = useState(null);
+    const listingChat = useListingChat(Boolean(user));
     const [nextMealData, setNextMealData] = useState({ title: 'Loading...', menu: '' });
     const navigate = useNavigate();
+
+    async function openListingChat(type, item) {
+        const draft = { type, listingId: item.id, title: item.title,
+            person: item.posted_by ?? item.seller_name, checking: true };
+        setChatSelection(draft);
+        setActiveTab('Messages');
+        let threadId;
+        try {
+            const { data } = await api.get('/chat/listing-thread', { params: { type, id: item.id } });
+            threadId = data.threadId;
+        } catch {
+            // The first send can also find an existing conversation.
+        } finally {
+            setChatSelection(current => current === draft ? { ...draft, checking: false, threadId } : current);
+        }
+    }
 
     useEffect(() => {
         if (!user) return;
@@ -100,6 +120,7 @@ const Dashboard = () => {
             'Events': 'Campus Events',
             'CGPA': 'CGPA Calculator',
             'Feedback': 'Campus Feedback',
+            'Messages': 'Messages',
         };
         return titles[activeTab] || activeTab;
     };
@@ -163,6 +184,12 @@ const Dashboard = () => {
                         label="Marketplace" 
                         active={activeTab === 'Marketplace'} 
                         onClick={() => setActiveTab('Marketplace')} 
+                    />
+                    <SidebarLink
+                        icon={<MessageSquare size={20} />}
+                        label={listingChat.unread ? `Messages (${listingChat.unread})` : 'Messages'}
+                        active={activeTab === 'Messages'}
+                        onClick={() => setActiveTab('Messages')}
                     />
                     <SidebarLink 
                         icon={<Calendar size={20}/>} 
@@ -360,15 +387,20 @@ const Dashboard = () => {
                     {/* View: Lost & Found */}
                     {activeTab === 'LostFound' && (
                         <div className="max-w-full animate-fade-up">
-                            <LostFound />
+                            <LostFound onInquire={item => openListingChat('lost_found', item)} />
                         </div>
                     )}
 
                     {/* View: Student Marketplace */}
                     {activeTab === 'Marketplace' && (
                         <div className="max-w-full animate-fade-up">
-                            <Marketplace />
+                            <Marketplace onInquire={item => openListingChat('marketplace', item)} />
                         </div>
+                    )}
+
+                    {activeTab === 'Messages' && (
+                        <ChatInbox selection={chatSelection} onSelection={setChatSelection}
+                            connected={listingChat.connected} subscribe={listingChat.subscribe} userId={user.id} />
                     )}
 
                     {/* View: Campus Events */}

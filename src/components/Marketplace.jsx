@@ -4,7 +4,7 @@ import api from '../services/api';
 
 const CATEGORIES = ['Books', 'Electronics', 'Cycles', 'Calculators', 'Hostel Items', 'Stationery', 'Other'];
 
-const Marketplace = () => {
+const Marketplace = ({ onInquire }) => {
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchInput, setSearchInput] = useState('');
@@ -132,6 +132,9 @@ const Marketplace = () => {
                                     <span>By {item.seller_name}</span>
                                     <span>{new Date(item.created_at).toLocaleDateString()}</span>
                                 </div>
+                                {currentUser.id !== item.user_id && item.status === 'available' && (
+                                    <button type="button" className="btn-primary mt-3 w-full px-3 py-2 text-sm" onClick={() => onInquire(item)}>Message seller</button>
+                                )}
                                 {canModify && (
                                     <div className="flex gap-2 mt-3">
                                         <button onClick={() => handleMarkSold(item.id)} className="flex-1 text-xs font-bold py-2 bg-[#c0fe71]/10 text-[#c0fe71] rounded-lg hover:bg-[#c0fe71]/20 transition-all">Mark as Sold</button>
